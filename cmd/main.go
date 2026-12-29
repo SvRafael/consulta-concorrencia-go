@@ -10,7 +10,7 @@ import (
 
 func main() {
 	start := time.Now()
-	priceChannel := make(chan models.PriceDetails)
+	priceChannel := make(chan models.PriceDetails, 4)
 	done := make(chan bool)
 
 	go fetcher.FetchPrices(priceChannel)
