@@ -4,25 +4,18 @@ import (
 	"buscador/internal/fetcher"
 	"buscador/internal/processor"
 	"fmt"
-	"sync"
 	"time"
 )
 
 func main() {
 	start := time.Now()
 	priceChannel := make(chan float64)
-	var showWg sync.WaitGroup
-
-	showWg.Add(1)
-
-	go func() {
-		defer showWg.Done()
-		processor.ShowPriceAVG(priceChannel)
-	}()
+	done := make(chan bool)
 
 	go fetcher.FetchPrices(priceChannel)
+	go processor.ShowPriceAVG(priceChannel, done)
 
-	showWg.Wait()
+	<-done
 
 	fmt.Printf("\nTempo total: %s", time.Since(start))
 }
